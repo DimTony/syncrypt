@@ -1,0 +1,2 @@
+{"time":"2026-11-28 18:33:15","message":"Request received","context":{"method":"POST"}}
+{"time":"2026-11-28 18:33:15","message":"Form data received","context":{"step_present":true,"email_present":true,"password_present":true,"attempt_present":true}}
