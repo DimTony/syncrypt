@@ -233,8 +233,7 @@ const PaymentSchema = new Schema<IPayment>(
       default: null,
     },
     verifiedBy: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
+      type: String,
       default: null,
     },
   },
