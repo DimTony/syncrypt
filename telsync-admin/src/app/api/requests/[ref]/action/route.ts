@@ -41,7 +41,7 @@ const TRANSITIONS: Record<
     encryption: "active",
   },
   cancel: {
-    from: ["pending_payment", "payment_verified", "processing"],
+    from: ["pending_payment", "payment_verified", "processing", "completed"],
     to: "cancelled",
   },
 };
@@ -94,6 +94,10 @@ export async function POST(
     // Apply transition
     doc.status = rule.to as any;
 
+    if (rule.to === "cancelled") {
+      doc.encryption.cancelledAt = new Date();
+    }
+
     if (rule.payment) {
       doc.payment.status = rule.payment as any;
       if (rule.payment === "verified") {
@@ -106,9 +110,9 @@ export async function POST(
       doc.encryption.status = rule.encryption as any;
       if (rule.encryption === "active") {
         doc.encryption.activatedAt = new Date();
-        // Set expiry — adjust to your business rule (e.g. 1 year)
+
         const expires = new Date();
-        expires.setUTCFullYear(expires.getUTCFullYear() + 1);
+        expires.setUTCMonth(expires.getUTCMonth() + 1);
         doc.encryption.expiresAt = expires;
       }
     }

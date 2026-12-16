@@ -32,6 +32,7 @@ export type StatusType =
   | "completed"
   | "expired"
   | "cancelled"
+  | "not_started"
   | "failed";
 
 export type PaymentMethod = "cards" | "credit";

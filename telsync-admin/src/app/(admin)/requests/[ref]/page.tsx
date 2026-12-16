@@ -151,6 +151,12 @@ async function getRequest(ref: string) {
       time: formatDateTime(d.encryption.expiresAt),
     });
   }
+  if (d.encryption?.cancelledAt) {
+    timeline.push({
+      title: "Encryption cancelled",
+      time: formatDateTime(d.encryption.cancelledAt),
+    });
+  }
 
   return {
     ref: d.reference,

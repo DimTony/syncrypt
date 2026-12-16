@@ -86,6 +86,16 @@ const statusContent: Record<
     icon: "alert-circle",
     action: "Contact support",
   },
+
+  not_started: {
+    label: "Not Encrypted",
+    title: "No active encryption found.",
+    body: "These devices do not currently have an active encrypted connection. Submit an encryption request to get started.",
+    color: "text-red-300",
+    bg: "bg-red-400/10 border-red-400/20",
+    icon: "shield",
+    action: "Encrypt these devices",
+  },
 };
 
 export function StatusResult({

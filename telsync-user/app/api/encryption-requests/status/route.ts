@@ -20,7 +20,13 @@ export async function POST(request: Request) {
       expiresAt: null,
     });
 
-  console.log("[[[FOUND RECORD]]]::: ", record);
+  // console.log("[[[FOUND RECORD]]]::: ", record);
 
-  return NextResponse.json(record.encryption);
+  const result = {
+    status: record.status,
+    activatedAt: record.encryption.activatedAt,
+    expiresAt: record.encryption.expiresAt,
+  };
+
+  return NextResponse.json(result);
 }

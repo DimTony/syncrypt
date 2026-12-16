@@ -49,6 +49,7 @@ export interface IEncryption {
   status: "not_started" | "processing" | "active" | "expired" | "failed";
   activatedAt: Date | null;
   expiresAt: Date | null;
+  cancelledAt: Date | null;
 }
 
 export interface IEncryptionRequest extends Document {
@@ -254,6 +255,10 @@ const EncryptionSchema = new Schema<IEncryption>(
       default: null,
     },
     expiresAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledAt: {
       type: Date,
       default: null,
     },
