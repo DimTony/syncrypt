@@ -2,17 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Brand from "@/components/ui/brand";
 import Icon from "@/components/ui/icon";
 import { logout } from "@/lib/auth/actions";
-import { breadcrumbTitle, isActive, moreItems, navItems, type NavItem } from "@/lib/navigation";
+import {
+  breadcrumbTitle,
+  isActive,
+  moreItems,
+  navItems,
+  type NavItem,
+} from "@/lib/navigation";
 
-type AppShellProps = { userName: string; children: ReactNode };
+type AppShellProps = {
+  userName: string;
+  requestCount: number;
+  children: ReactNode;
+};
 
-export default function AppShell({ userName, children }: AppShellProps) {
+export default function AppShell({
+  userName,
+  requestCount,
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(false);
+  }, [pathname]);
 
   const initials = userName
     .split(/\s+/)
@@ -29,11 +48,24 @@ export default function AppShell({ userName, children }: AppShellProps) {
         <nav aria-label="Main navigation">
           <p>Workspace</p>
           {navItems.map((item) => (
-            <NavLink key={item.href} item={item} pathname={pathname} />
+            <NavLink
+              key={item.href}
+              item={item}
+              pathname={pathname}
+              onNavigate={() => setLoading(true)}
+              badge={
+                item.href === "/requests" ? String(requestCount) : undefined
+              }
+            />
           ))}
           <p>Management</p>
           {moreItems.map((item) => (
-            <NavLink key={item.href} item={item} pathname={pathname} />
+            <NavLink
+              key={item.href}
+              item={item}
+              pathname={pathname}
+              onNavigate={() => setLoading(true)}
+            />
           ))}
         </nav>
         <div className="sidebar-profile">
@@ -50,17 +82,26 @@ export default function AppShell({ userName, children }: AppShellProps) {
 
       <div className="app-body">
         <header className="topbar">
+          {loading && (
+            <div className="navigation-loader">
+              <span />
+            </div>
+          )}
+
           <div className="mobile-top-brand">
             <Brand />
           </div>
+
           <span className="breadcrumb">
             Telsync <i>/</i> {breadcrumbTitle(pathname)}
           </span>
+
           <div className="top-actions">
             <button className="icon-btn" aria-label="Notifications">
               <Icon name="bell" />
               <i />
             </button>
+
             <div className="avatar">{initials}</div>
           </div>
         </header>
@@ -69,10 +110,20 @@ export default function AppShell({ userName, children }: AppShellProps) {
 
       <nav className="bottom-nav" aria-label="Mobile navigation">
         {navItems.map((item) => (
-          <NavLink key={item.href} item={item} pathname={pathname} short />
+          <NavLink
+            key={item.href}
+            item={item}
+            pathname={pathname}
+            onNavigate={() => setLoading(true)}
+            badge={item.href === "/requests" ? String(requestCount) : undefined}
+          />
         ))}
         <button
-          className={moreItems.some((item) => isActive(item.href, pathname)) ? "active" : ""}
+          className={
+            moreItems.some((item) => isActive(item.href, pathname))
+              ? "active"
+              : ""
+          }
           onClick={() => setMoreOpen(true)}
         >
           <Icon name="more" />
@@ -80,7 +131,13 @@ export default function AppShell({ userName, children }: AppShellProps) {
         </button>
       </nav>
 
-      {moreOpen && <MoreSheet close={() => setMoreOpen(false)} signOut={signOut} />}
+      {moreOpen && (
+        <MoreSheet
+          close={() => setMoreOpen(false)}
+          signOut={signOut}
+          onNavigate={() => setLoading(true)}
+        />
+      )}
     </div>
   );
 }
@@ -89,28 +146,50 @@ function NavLink({
   item,
   pathname,
   short = false,
+  badge,
+  onNavigate,
 }: {
   item: NavItem;
   pathname: string;
   short?: boolean;
+  badge?: string;
+  onNavigate?: () => void;
 }) {
   const active = isActive(item.href, pathname);
+
+  const badgeValue = badge ?? item.badge;
+
   return (
     <Link
       href={item.href}
+      onClick={() => {
+        if (!active) onNavigate?.();
+      }}
       className={active ? "active" : ""}
       aria-current={active ? "page" : undefined}
     >
       <Icon name={item.icon} />
       <span>{short ? (item.shortLabel ?? item.label) : item.label}</span>
-      {item.badge && <b>{item.badge}</b>}
+
+      {badgeValue && Number(badgeValue) > 0 && <b>{badgeValue}</b>}
     </Link>
   );
 }
 
-function MoreSheet({ close, signOut }: { close: () => void; signOut: () => void }) {
+function MoreSheet({
+  close,
+  signOut,
+  onNavigate,
+}: {
+  close: () => void;
+  signOut: () => void;
+  onNavigate?: () => void;
+}) {
   return (
-    <div className="sheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div
+      className="sheet-backdrop"
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+    >
       <div className="more-sheet">
         <div className="sheet-handle" />
         <div className="modal-head">
@@ -124,7 +203,14 @@ function MoreSheet({ close, signOut }: { close: () => void; signOut: () => void 
         </div>
         <div className="more-grid">
           {moreItems.map((item) => (
-            <Link href={item.href} onClick={close} key={item.href}>
+            <Link
+              href={item.href}
+              onClick={() => {
+                onNavigate?.();
+                close();
+              }}
+              key={item.href}
+            >
               <span>
                 <Icon name={item.icon} />
               </span>

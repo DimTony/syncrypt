@@ -7,6 +7,7 @@ import Icon from "@/components/ui/icon";
 import Status from "@/components/ui/status";
 import { connectDB } from "@/lib/db";
 import EncryptionRequest from "@/models/EncyptionRequest";
+import CardCode from "@/components/features/card-code";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,7 @@ async function getRequest(ref: string) {
     ? {
         holder: "—",
         network: "Encryption card",
-        cardNumber: encCard.serialNumber ?? "—",
+        cardNumber: "—",
         expiryMonth: "—",
         expiryYear: "—",
         cvv: "—",
@@ -93,6 +94,7 @@ async function getRequest(ref: string) {
               ? "Rejected"
               : "Pending",
         images: d.payment.encryptionCards.map((c: any) => ({
+          code: c.serialNumber,
           url: c.image?.url,
           publicId: c.image?.publicId,
           format: c.image?.url?.split(".").pop()?.split("?")[0] ?? "jpg",
@@ -171,7 +173,7 @@ export default async function RequestDetailPage({
   if (!request) notFound();
   const { card, devices, timeline } = request;
 
-  console.log("PPPP", request.card);
+  // console.log("PPPP", request.card);
 
   return (
     <>
@@ -252,9 +254,12 @@ export default async function RequestDetailPage({
                     <div className="uploaded-card-info">
                       <div>
                         <strong>Card image {index + 1}</strong>
-                        <small>
-                          Amount: ${image.cardAmount.toLocaleString("en-US")}
-                        </small>
+                        <div className="uploaded-card-meta">
+                          <CardCode code={image.code} />
+                          <small>
+                            ${image.cardAmount.toLocaleString("en-US")}
+                          </small>
+                        </div>
                       </div>
 
                       <a
@@ -286,33 +291,35 @@ export default async function RequestDetailPage({
               <p>Payment method not available.</p>
             )}
           </section>
-          <section className="panel detail-panel">
-            <div className="panel-head">
-              <div>
-                <h2>Payment details</h2>
+          {card.network.toLowerCase() === "card" && (
+            <section className="panel detail-panel">
+              <div className="panel-head">
+                <div>
+                  <h2>Payment details</h2>
+                </div>
               </div>
-            </div>
-            <div className="info-grid">
-              <div>
-                <span>Cardholder</span>
-                <strong>{card.holder}</strong>
+              <div className="info-grid">
+                <div>
+                  <span>Cardholder</span>
+                  <strong>{card.holder}</strong>
+                </div>
+                <div>
+                  <span>Payment method</span>
+                  <strong>
+                    {card.network} ending {card.cardNumber.slice(-4)}
+                  </strong>
+                </div>
+                <div>
+                  <span>Billing ZIP</span>
+                  <strong>{card.zip}</strong>
+                </div>
+                <div>
+                  <span>Payment status</span>
+                  <Status>{request.paymentStatus}</Status>
+                </div>
               </div>
-              <div>
-                <span>Payment method</span>
-                <strong>
-                  {card.network} ending {card.cardNumber.slice(-4)}
-                </strong>
-              </div>
-              <div>
-                <span>Billing ZIP</span>
-                <strong>{card.zip}</strong>
-              </div>
-              <div>
-                <span>Payment status</span>
-                <Status>{request.paymentStatus}</Status>
-              </div>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
         <aside className="detail-aside">
           <RequestActions requestRef={ref} rawStatus={request.rawStatus} />
