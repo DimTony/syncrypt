@@ -2,8 +2,11 @@ import { connectDB } from "@/lib/db";
 import EncryptionRequest from "@/models/EncyptionRequest";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-// import EncryptionRequest from "@/models/EncryptionRequest";
-// import dbConnect from "@/lib/dbConnect";
+import EmailOutbox from "@/models/EmailOutbox";
+import {
+  customerConfirmationEmail,
+  adminNotificationEmail,
+} from "@/lib/emailTemplates";
 
 export async function POST(request: Request) {
   await connectDB();
@@ -119,8 +122,7 @@ export async function POST(request: Request) {
           exists: true,
           message: "A request with these device pairs already exists.",
           request: existingRequest,
-          reference: existingRequest.reference
-          
+          reference: existingRequest.reference,
         },
         { status: 200 },
       );
@@ -165,31 +167,73 @@ export async function POST(request: Request) {
       throw error;
     }
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD,
-      },
-    });
+    // const transporter = nodemailer.createTransport({
+    //   host: process.env.SMTP_HOST,
+    //   port: Number(process.env.SMTP_PORT || 587),
+    //   secure: false,
+    //   auth: {
+    //     user: process.env.SMTP_USER,
+    //     pass: process.env.SMTP_PASSWORD,
+    //   },
+    // });
 
-    try {
-      await transporter.sendMail({
-        from: `"Telsync" <${process.env.SMTP_FROM}>`,
+    // try {
+    //   await transporter.sendMail({
+    //     from: `"Telsync" <${process.env.SMTP_FROM}>`,
+    //     to: email,
+    //     subject: `Request received: ${record.reference}`,
+    //     html: `
+    //     <h2>Your request has been received</h2>
+    //     <p>Reference: <strong>${record.reference}</strong></p>
+    //     <p>Total: ${record.currency} ${record.total.toFixed(2)}</p>
+    //     <p>We will notify you once verification is complete.</p>
+    //   `,
+    //   });
+    // } catch (error) {
+    //   console.error("Email notification failed:", error);
+    // }
+
+    // return NextResponse.json({ reference: record.reference }, { status: 201 });
+
+    const emailJobs: {
+      to: any;
+      subject: string;
+      html: string;
+      type: "customer_confirmation" | "admin_notification";
+      reference: string;
+    }[] = [
+      {
         to: email,
-        subject: `Request received: ${record.reference}`,
-        html: `
-        <h2>Your request has been received</h2>
-        <p>Reference: <strong>${record.reference}</strong></p>
-        <p>Total: ${record.currency} ${record.total.toFixed(2)}</p>
-        <p>We will notify you once verification is complete.</p>
-      `,
+        subject: `Your Telsync request: ${record.reference}`,
+        html: customerConfirmationEmail({
+          name,
+          reference: record.reference,
+          total: record.total,
+          currency: record.currency,
+        }),
+        type: "customer_confirmation" as const,
+        reference: record.reference,
+      },
+    ];
+
+    if (process.env.ADMIN_EMAIL) {
+      emailJobs.push({
+        to: process.env.ADMIN_EMAIL,
+        subject: `New encryption request: ${record.reference}`,
+        html: adminNotificationEmail({
+          name,
+          email,
+          reference: record.reference,
+          total: record.total,
+          currency: record.currency,
+          paymentMethod: payment.method,
+        }),
+        type: "admin_notification" as const,
+        reference: record.reference,
       });
-    } catch (error) {
-      console.error("Email notification failed:", error);
     }
+
+    await EmailOutbox.insertMany(emailJobs);
 
     return NextResponse.json({ reference: record.reference }, { status: 201 });
   } catch (error: any) {
