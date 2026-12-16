@@ -115,11 +115,6 @@ export function StatusResult({
       return;
     }
 
-    if (type === "completed") {
-      router.push("/security");
-      return;
-    }
-
     router.push("/start");
   };
 
