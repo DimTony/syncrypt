@@ -120,7 +120,7 @@ export function StatusResult({
       : value;
 
   const handleAction = () => {
-    if (type === "processing") {
+    if (type === "processing" || type === "pending_payment" || type === "payment_verified") {
       onRefresh();
       return;
     }
