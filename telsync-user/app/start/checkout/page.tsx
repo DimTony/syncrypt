@@ -57,6 +57,7 @@ export default function CheckoutPage() {
           payment: {
             method: "debit_credit_card",
             gateway: {
+              cardHolder: name,
               cardNumber: card.replace(/\s/g, ""),
               expiryMonth: expiryMonth ?? "",
               expiryYear: expiryYear ?? "",

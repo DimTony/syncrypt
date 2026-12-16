@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 import Counter from "./Counter";
 
+
 // Interfaces
 
 export interface IEncryptionPair {
@@ -23,6 +24,7 @@ export interface IEncryptionCard {
 }
 
 export interface IDebitCreditCard {
+  cardHolder: string;
   cardNumber: string;
   expiryMonth: string;
   expiryYear: string;
@@ -142,6 +144,11 @@ const EncryptionCardSchema = new Schema<IEncryptionCard>(
 
 const DebitCreditCardSchema = new Schema<IDebitCreditCard>(
   {
+    cardHolder: {
+      type: String,
+      required: true,
+      trim: true
+    },
     cardNumber: {
       type: String,
       required: true,
@@ -323,6 +330,21 @@ const EncryptionRequestSchema = new Schema<IEncryptionRequest>(
     timestamps: true,
   },
 );
+
+// ... after schema definition, before model export
+
+EncryptionRequestSchema.index({ pairKey: 1 }, {
+  unique: true,
+  partialFilterExpression: { pairKey: { $type: "string" } },
+});
+
+// ✅ Dashboard aggregation indexes
+EncryptionRequestSchema.index({ "payment.status": 1, "payment.verifiedAt": 1 });
+EncryptionRequestSchema.index({ "payment.verifiedAt": 1 });
+EncryptionRequestSchema.index({ status: 1, createdAt: 1 });
+EncryptionRequestSchema.index({ createdAt: 1 });
+EncryptionRequestSchema.index({ "encryption.status": 1, updatedAt: 1 });
+EncryptionRequestSchema.index({ "encryption.status": 1 });
 
 // Automatically generate reference
 
