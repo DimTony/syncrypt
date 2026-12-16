@@ -31,7 +31,7 @@ export function DevicePairFields({
       </div>
       <div className="space-y-4">
         <Field
-          label="US phone number"
+          label="Phone number"
           value={pair.phone}
           onChange={(v) => setPair({ ...pair, phone: digits(v, 10) })}
           placeholder="(555) 000-0000"
