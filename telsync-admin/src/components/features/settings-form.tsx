@@ -13,11 +13,17 @@ export default function SettingsForm() {
     <>
       <div className="settings-layout">
         <aside className="settings-nav">
-          {["Platform", "SMTP configuration", "Admin profile", "Security"].map((t) => (
-            <button className={tab === t ? "active" : ""} onClick={() => setTab(t)} key={t}>
-              {t}
-            </button>
-          ))}
+          {["Platform", "SMTP configuration", "Admin profile", "Security"].map(
+            (t) => (
+              <button
+                className={tab === t ? "active" : ""}
+                onClick={() => setTab(t)}
+                key={t}
+              >
+                {t}
+              </button>
+            ),
+          )}
         </aside>
         <section className="panel settings-panel">
           <h2>{tab}</h2>
@@ -33,11 +39,14 @@ export default function SettingsForm() {
                 <div className="field-grid">
                   <label>
                     Platform name
-                    <input defaultValue="Telsync" />
+                    <input defaultValue="Telsyncrypt" />
                   </label>
                   <label>
                     Support email
-                    <input type="email" defaultValue="support@telsync.com" />
+                    <input
+                      type="email"
+                      defaultValue="support@telsyncrypt.com"
+                    />
                   </label>
                   <label>
                     Default encryption term
@@ -69,7 +78,7 @@ export default function SettingsForm() {
                 <div className="field-grid">
                   <label>
                     SMTP host
-                    <input defaultValue="smtp.telsync.com" />
+                    <input defaultValue="smtp.telsyncrypt.com" />
                   </label>
                   <label>
                     Port
@@ -77,7 +86,7 @@ export default function SettingsForm() {
                   </label>
                   <label>
                     Username
-                    <input defaultValue="notifications@telsync.com" />
+                    <input defaultValue="notifications@telsyncrypt.com" />
                   </label>
                   <label>
                     Password
@@ -103,7 +112,7 @@ export default function SettingsForm() {
                   </label>
                   <label>
                     Email address
-                    <input type="email" defaultValue="alex@telsync.com" />
+                    <input type="email" defaultValue="alex@telsyncrypt.com" />
                   </label>
                   <label>
                     Role
@@ -135,9 +144,13 @@ export default function SettingsForm() {
                   <input type="checkbox" defaultChecked />
                   Require two-factor authentication for all admins
                 </label>
-                <button className="logout-link" type="button" onClick={() => void logout()}>
+                <button
+                  className="logout-link"
+                  type="button"
+                  onClick={() => void logout()}
+                >
                   <Icon name="logout" />
-                  Sign out of Telsync
+                  Sign out of Telsyncrypt
                 </button>
               </>
             )}

@@ -37,7 +37,7 @@ export function customerConfirmationEmail(data: {
 
             <tr>
               <td style="background:#111827;padding:30px;text-align:center;">
-                <h1 style="color:#ffffff;margin:0;font-size:26px;">Telsync</h1>
+                <h1 style="color:#ffffff;margin:0;font-size:26px;">Telsyncrypt</h1>
                 <p style="color:#d1d5db;margin-bottom:0;">Request Confirmation</p>
               </td>
             </tr>
@@ -47,7 +47,7 @@ export function customerConfirmationEmail(data: {
                 <h2 style="margin-top:0;color:#111827;">Hello ${name},</h2>
 
                 <p style="font-size:15px;line-height:1.7;color:#4b5563;">
-                  Thank you for choosing Telsync. We have successfully
+                  Thank you for choosing Telsyncrypt. We have successfully
                   received your encryption request.
                 </p>
 
@@ -79,7 +79,7 @@ export function customerConfirmationEmail(data: {
             <tr>
               <td style="background:#f9fafb;padding:22px;text-align:center;">
                 <p style="font-size:12px;color:#9ca3af;margin:0;">
-                  © ${new Date().getFullYear()} Telsync. All rights reserved.
+                  © ${new Date().getFullYear()} Telsyncrypt. All rights reserved.
                 </p>
               </td>
             </tr>
@@ -105,7 +105,7 @@ export function adminNotificationEmail(data: {
   <!DOCTYPE html>
   <html>
   <body style="font-family:Arial,sans-serif;color:#1f2937;padding:20px;">
-    <h2>New Telsync Request</h2>
+    <h2>New Telsyncrypt Request</h2>
     <p>A new encryption request has been submitted.</p>
 
     <table cellpadding="10" cellspacing="0"

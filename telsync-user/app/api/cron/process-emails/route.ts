@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
       try {
         await transporter.sendMail({
-          from: `"Telsync" <${process.env.SMTP_FROM}>`,
+          from: `"Telsyncrypt" <${process.env.SMTP_FROM}>`,
           to: job.to,
           subject: job.subject,
           html: job.html,

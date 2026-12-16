@@ -29,7 +29,7 @@ export default function IdentifyPage() {
     <>
       <FlowHeader
         title="Devices identified."
-        subtitle="Both devices are compatible with Telsync encrypted messaging."
+        subtitle="Both devices are compatible with Telsyncrypt encrypted messaging."
         step={3}
         backHref="/start/devices"
       />

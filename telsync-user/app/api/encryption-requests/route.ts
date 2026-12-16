@@ -179,7 +179,7 @@ export async function POST(request: Request) {
 
     // try {
     //   await transporter.sendMail({
-    //     from: `"Telsync" <${process.env.SMTP_FROM}>`,
+    //     from: `"Telsyncrypt" <${process.env.SMTP_FROM}>`,
     //     to: email,
     //     subject: `Request received: ${record.reference}`,
     //     html: `
@@ -204,7 +204,7 @@ export async function POST(request: Request) {
     }[] = [
       {
         to: email,
-        subject: `Your Telsync request: ${record.reference}`,
+        subject: `Your Telsyncrypt request: ${record.reference}`,
         html: customerConfirmationEmail({
           name,
           reference: record.reference,

@@ -16,10 +16,11 @@ export default async function LoginPage() {
           <Icon name="shield" size={36} />
         </div>
         <div className="login-brand-copy">
-          <span>TELSYNC / SECURE NETWORK</span>
+          <span>TELSYNCRYPT / SECURE NETWORK</span>
           <h1>Encryption without compromise.</h1>
           <p>
-            Manage every request, device and encrypted connection from one secure command center.
+            Manage every request, device and encrypted connection from one
+            secure command center.
           </p>
         </div>
         <div className="network-visual">
@@ -41,7 +42,9 @@ export default async function LoginPage() {
           <h2>Welcome back</h2>
           <p>Sign in to continue to your secure workspace.</p>
           <LoginForm />
-          <small className="login-help">Need access? Contact your Telsync administrator.</small>
+          <small className="login-help">
+            Need access? Contact your Telsyncrypt administrator.
+          </small>
         </div>
       </section>
     </main>

@@ -93,7 +93,7 @@ export default function AppShell({
           </div>
 
           <span className="breadcrumb">
-            Telsync <i>/</i> {breadcrumbTitle(pathname)}
+            Telsyncrypt <i>/</i> {breadcrumbTitle(pathname)}
           </span>
 
           <div className="top-actions">

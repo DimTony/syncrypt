@@ -16,7 +16,7 @@ const manrope = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Telsync Admin", template: "%s · Telsync Admin" },
+  title: { default: "Telsyncrypt Admin", template: "%s · Telsyncrypt Admin" },
   description:
     "Manage SMS encryption requests, phone pair activations, transactions, device pricing, and platform settings from a streamlined admin dashboard.",
   robots: { index: false },

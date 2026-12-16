@@ -41,7 +41,7 @@ export default function LoginForm() {
             type="email"
             name="email"
             autoComplete="username"
-            placeholder="admin@telsync.com"
+            placeholder="admin@Telsyncrypt.com"
             required
           />
         </div>

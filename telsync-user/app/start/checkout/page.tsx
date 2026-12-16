@@ -218,7 +218,7 @@ export default function CheckoutPage() {
         <p className="mt-4 text-center text-[10px] leading-4 text-muted">
           Payments are encrypted and processed securely.
           <br />
-          Telsync never stores your card details.
+          Telsyncrypt never stores your card details.
         </p>
       </div>
     </>

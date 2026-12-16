@@ -6,7 +6,7 @@ export default function Brand() {
         <span />
       </div>
       <div>
-        <strong>TELSYNC</strong>
+        <strong>TELSYNCRYPT</strong>
         <small>SECURE ADMIN</small>
       </div>
     </div>
