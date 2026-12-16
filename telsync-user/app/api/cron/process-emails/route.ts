@@ -1,4 +1,3 @@
-
 import { connectDB } from "@/lib/db";
 import EmailOutbox from "@/models/EmailOutbox";
 import { NextResponse } from "next/server";
@@ -16,10 +15,7 @@ export async function POST(request: Request) {
       !process.env.CRON_SECRET ||
       authorization !== `Bearer ${process.env.CRON_SECRET}`
     ) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     await connectDB();
@@ -48,7 +44,9 @@ export async function POST(request: Request) {
       // don't normally process the same job.
       const job = await EmailOutbox.findOneAndUpdate(
         {
-          attempts: { $lt: 5 },
+          $expr: {
+            $lt: ["$attempts", "$maxAttempts"],
+          },
           nextAttemptAt: { $lte: now },
           $or: [
             { status: "pending" },
@@ -70,7 +68,7 @@ export async function POST(request: Request) {
         {
           new: true,
           sort: { createdAt: 1 },
-        }
+        },
       );
 
       if (!job) break;
@@ -96,13 +94,12 @@ export async function POST(request: Request) {
               lockedUntil: null,
               lastError: null,
             },
-          }
+          },
         );
 
         results.sent++;
       } catch (error: any) {
-        const message =
-          error?.message || "Unknown email delivery error";
+        const message = error?.message || "Unknown email delivery error";
 
         const permanentlyFailed = job.attempts >= 5;
 
@@ -118,20 +115,15 @@ export async function POST(request: Request) {
             $set: {
               status: permanentlyFailed ? "failed" : "pending",
               lastError: message,
-              nextAttemptAt: new Date(
-                Date.now() + delayMinutes * 60 * 1000
-              ),
+              nextAttemptAt: new Date(Date.now() + delayMinutes * 60 * 1000),
               lockedUntil: null,
             },
-          }
+          },
         );
 
         results.failed++;
 
-        console.error(
-          `Email delivery failed (${job.reference}):`,
-          message
-        );
+        console.error(`Email delivery failed (${job.reference}):`, message);
       }
     }
 
@@ -142,9 +134,6 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error("Email worker error:", error);
 
-    return NextResponse.json(
-      { error: "Email worker failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Email worker failed" }, { status: 500 });
   }
 }

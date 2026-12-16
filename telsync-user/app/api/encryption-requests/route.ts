@@ -233,7 +233,94 @@ export async function POST(request: Request) {
       });
     }
 
-    await EmailOutbox.insertMany(emailJobs);
+    const savedJobs = await EmailOutbox.insertMany(emailJobs);
+
+    // Immediately attempt the customer email.
+    const customerJob = savedJobs.find(
+      (job) => job.type === "customer_confirmation",
+    );
+
+    if (customerJob) {
+      try {
+        // Atomically claim the customer email.
+        const claimedJob = await EmailOutbox.findOneAndUpdate(
+          {
+            _id: customerJob._id,
+            status: "pending",
+          },
+          {
+            $set: {
+              status: "processing",
+              lockedUntil: new Date(Date.now() + 120000),
+            },
+            $inc: {
+              attempts: 1,
+            },
+          },
+          { new: true },
+        );
+
+        if (claimedJob) {
+          try {
+            const transporter = nodemailer.createTransport({
+              host: process.env.SMTP_HOST,
+              port: Number(process.env.SMTP_PORT || 587),
+              secure: Number(process.env.SMTP_PORT) === 465,
+              auth: {
+                user: process.env.SMTP_USER,
+                pass: process.env.SMTP_PASSWORD,
+              },
+            });
+
+            await transporter.sendMail({
+              from: `"Telsync" <${process.env.SMTP_FROM}>`,
+              to: claimedJob.to,
+              subject: claimedJob.subject,
+              html: claimedJob.html,
+              text: claimedJob.text,
+            });
+
+            await EmailOutbox.updateOne(
+              {
+                _id: claimedJob._id,
+                status: "processing",
+              },
+              {
+                $set: {
+                  status: "sent",
+                  sentAt: new Date(),
+                  lockedUntil: null,
+                  lastError: null,
+                },
+              },
+            );
+
+            console.log(`Customer confirmation sent: ${record.reference}`);
+          } catch (emailError: any) {
+            console.error("Immediate customer email failed:", emailError);
+
+            // Keep it pending so the cron worker can retry.
+            await EmailOutbox.updateOne(
+              {
+                _id: claimedJob._id,
+                status: "processing",
+              },
+              {
+                $set: {
+                  status: "pending",
+                  lockedUntil: null,
+                  lastError: emailError?.message || "Email delivery failed",
+                  nextAttemptAt: new Date(),
+                },
+              },
+            );
+          }
+        }
+      } catch (error) {
+        // Do not fail the encryption request because of email delivery.
+        console.error("Immediate email processing error:", error);
+      }
+    }
 
     return NextResponse.json({ reference: record.reference }, { status: 201 });
   } catch (error: any) {
