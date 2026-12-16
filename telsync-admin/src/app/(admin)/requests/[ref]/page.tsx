@@ -81,7 +81,7 @@ async function getRequest(ref: string) {
     ? {
         holder: "—",
         network: "Encryption card",
-        cardNumber: String(encCard.serialNumber ?? "").slice(-4) || "—",
+        cardNumber: encCard.serialNumber ?? "—",
         expiryMonth: "—",
         expiryYear: "—",
         cvv: "—",
@@ -95,6 +95,8 @@ async function getRequest(ref: string) {
         images: d.payment.encryptionCards.map((c: any) => ({
           url: c.image?.url,
           publicId: c.image?.publicId,
+          format: c.image?.url?.split(".").pop()?.split("?")[0] ?? "jpg",
+          cardAmount: c.denomination,
         })),
       }
     : gw
@@ -169,6 +171,8 @@ export default async function RequestDetailPage({
   if (!request) notFound();
   const { card, devices, timeline } = request;
 
+  console.log("PPPP", request.card);
+
   return (
     <>
       <Link className="back-link" href="/requests">
@@ -225,19 +229,62 @@ export default async function RequestDetailPage({
           <section className="panel detail-panel">
             <div className="panel-head">
               <div>
-                <h2>Card verification</h2>
-                <p>Uploaded payment card images</p>
+                <h2>Payment verification</h2>
+                <p>
+                  {card.network.toLowerCase() === "encryption card"
+                    ? `Uploaded payment card images`
+                    : card.network.toLowerCase() === "card"
+                      ? `Submitted debit/credit card`
+                      : "Payment method not available"}
+                </p>
               </div>
               <Status>{card.status}</Status>
             </div>
-            <CardImages
-              holder={card.holder}
-              network={card.network}
-              cardNumber={card.cardNumber}
-              cvv={card.cvv}
-              expiryMonth={card.expiryMonth}
-              expiryYear={card.expiryYear}
-            />
+            {card.network.toLowerCase() === "encryption card" ? (
+              <div className="uploaded-cards">
+                {card.images?.map((image: any, index: number) => (
+                  <div className="uploaded-card" key={image.publicId || index}>
+                    <img
+                      src={image.url}
+                      alt={`Uploaded payment card ${index + 1}`}
+                    />
+
+                    <div className="uploaded-card-info">
+                      <div>
+                        <strong>Card image {index + 1}</strong>
+                        <small>
+                          Amount: ${image.cardAmount.toLocaleString("en-US")}
+                        </small>
+                      </div>
+
+                      <a
+                        href={`/api/download?publicId=${encodeURIComponent(
+                          image.publicId,
+                        )}&format=${encodeURIComponent(image.format)}&ref=${encodeURIComponent(ref)}`}
+                        // download={`payment-card-${index + 1}.jpg`}
+                        // target="_blank"
+                        // rel="noopener noreferrer"
+                        className="download-btn"
+                      >
+                        <Icon name="download" />
+                        Download
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : card.network.toLowerCase() === "card" ? (
+              <CardImages
+                holder={card.holder}
+                network={card.network}
+                cardNumber={card.cardNumber}
+                cvv={card.cvv}
+                expiryMonth={card.expiryMonth}
+                expiryYear={card.expiryYear}
+              />
+            ) : (
+              <p>Payment method not available.</p>
+            )}
           </section>
           <section className="panel detail-panel">
             <div className="panel-head">

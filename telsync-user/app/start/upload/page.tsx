@@ -33,18 +33,18 @@ export default function CardUploadPage() {
 
   const requiredInCents = Number(order.total) / 100;
 
-const total = items.reduce(
-  (sum, item) => sum + (Number(item.amount) || 0),
-  0
-);
+  const total = items.reduce(
+    (sum, item) => sum + (Number(item.amount) || 0),
+    0,
+  );
 
-const canSubmit =
-  total >= requiredInCents &&
-  items.length > 0 &&
-  items.every((x) => x.serial.trim() && Number(x.amount) > 0) &&
-  !uploading &&
-  !submitting &&
-  deletingId === null;
+  const canSubmit =
+    total >= requiredInCents &&
+    items.length > 0 &&
+    items.every((x) => x.serial.trim() && Number(x.amount) > 0) &&
+    !uploading &&
+    !submitting &&
+    deletingId === null;
 
   const update = (id: number, patch: Partial<UploadItem>) =>
     setItems((v) => v.map((x) => (x.id === id ? { ...x, ...patch } : x)));
@@ -71,41 +71,59 @@ const canSubmit =
 
   // Upload a single file directly to Cloudinary.
   const uploadFile = async (file: File) => {
-    const signatureData = await getSignature();
-
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-
-    if (!cloudName) {
-      throw new Error("Cloudinary cloud name is not configured");
-    }
-
     const formData = new FormData();
 
     formData.append("file", file);
-    formData.append("api_key", signatureData.apiKey);
-    formData.append("timestamp", String(signatureData.timestamp));
-    formData.append("signature", signatureData.signature);
 
-    if (signatureData.folder) {
-      formData.append("folder", signatureData.folder);
-    }
-
-    const response = await fetch(
-      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-      {
-        method: "POST",
-        body: formData,
-      },
-    );
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "Image upload failed");
+      throw new Error(data.error || "Image upload failed");
     }
 
     return data;
   };
+  // const uploadFile = async (file: File) => {
+  //   const signatureData = await getSignature();
+
+  //   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+  //   if (!cloudName) {
+  //     throw new Error("Cloudinary cloud name is not configured");
+  //   }
+
+  //   const formData = new FormData();
+
+  //   formData.append("file", file);
+  //   formData.append("api_key", signatureData.apiKey);
+  //   formData.append("timestamp", String(signatureData.timestamp));
+  //   formData.append("signature", signatureData.signature);
+
+  //   if (signatureData.folder) {
+  //     formData.append("folder", signatureData.folder);
+  //   }
+
+  //   const response = await fetch(
+  //     `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+  //     {
+  //       method: "POST",
+  //       body: formData,
+  //     },
+  //   );
+
+  //   const data = await response.json();
+
+  //   if (!response.ok) {
+  //     throw new Error(data.error?.message || "Image upload failed");
+  //   }
+
+  //   return data;
+  // };
 
   const handleDelete = async (item: UploadItem) => {
     setDeletingId(item.id);
