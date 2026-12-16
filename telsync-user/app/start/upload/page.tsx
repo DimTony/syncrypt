@@ -3,7 +3,7 @@
 import { Icon } from "@/components/icon";
 import { Button, FlowHeader } from "@/components/ui";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOrder } from "../order-context";
 import { formatMoney } from "@/lib/site";
 
@@ -25,6 +25,10 @@ export default function CardUploadPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState("");
+
+  useEffect(() => {
+      if (!order.email) router.replace("/start");
+    }, [order.email, router]);
 
   const totalInCents = items.reduce(
     (sum, item) => sum + Math.round((Number(item.amount) || 0) * 100),
