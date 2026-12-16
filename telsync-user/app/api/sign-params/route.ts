@@ -11,7 +11,7 @@ cloudinary.config({
 
 export async function POST(request: Request) {
   try {
-    const { timestamp } = await request.json();
+    const timestamp = Math.floor(Date.now() / 1000);
 
     // Validate timestamp
     const now = Math.floor(Date.now() / 1000);

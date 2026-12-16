@@ -70,60 +70,57 @@ export default function CardUploadPage() {
   };
 
   // Upload a single file directly to Cloudinary.
-  const uploadFile = async (file: File) => {
-    const formData = new FormData();
-
-    formData.append("file", file);
-
-    const response = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Image upload failed");
-    }
-
-    return data;
-  };
   // const uploadFile = async (file: File) => {
-  //   const signatureData = await getSignature();
-
-  //   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-
-  //   if (!cloudName) {
-  //     throw new Error("Cloudinary cloud name is not configured");
-  //   }
-
   //   const formData = new FormData();
 
   //   formData.append("file", file);
-  //   formData.append("api_key", signatureData.apiKey);
-  //   formData.append("timestamp", String(signatureData.timestamp));
-  //   formData.append("signature", signatureData.signature);
 
-  //   if (signatureData.folder) {
-  //     formData.append("folder", signatureData.folder);
-  //   }
-
-  //   const response = await fetch(
-  //     `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-  //     {
-  //       method: "POST",
-  //       body: formData,
-  //     },
-  //   );
+  //   const response = await fetch("/api/upload", {
+  //     method: "POST",
+  //     body: formData,
+  //   });
 
   //   const data = await response.json();
 
   //   if (!response.ok) {
-  //     throw new Error(data.error?.message || "Image upload failed");
+  //     throw new Error(data.error || "Image upload failed");
   //   }
 
   //   return data;
   // };
+  const uploadFile = async (file: File) => {
+    const signatureData = await getSignature();
+
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+    if (!cloudName) {
+      throw new Error("Cloudinary cloud name is not configured");
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("api_key", signatureData.apiKey);
+    formData.append("timestamp", String(signatureData.timestamp));
+    formData.append("signature", signatureData.signature);
+    formData.append("folder", signatureData.folder);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || "Image upload failed");
+    }
+
+    return data;
+  };
 
   const handleDelete = async (item: UploadItem) => {
     setDeletingId(item.id);
@@ -296,7 +293,7 @@ export default function CardUploadPage() {
           </span>
 
           <span className="mt-1 text-[10px] text-muted">
-            JPG, PNG · front side · up to 10MB
+            JPG, PNG · up to 10MB
           </span>
         </button>
 

@@ -81,7 +81,7 @@ export default function DevicesPage() {
     <>
       <FlowHeader
         title="Connect two devices"
-        subtitle="Enter the two phone numbers and their device identifiers. We never ask for names or accounts."
+        subtitle="Enter the two phone numbers and their device identifiers."
         step={2}
         back={() => router.replace("/start")}
       />
