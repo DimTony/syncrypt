@@ -3,6 +3,7 @@
 import type { Pair } from "@/lib/types";
 import { Icon } from "./icon";
 import { Field } from "./field";
+import { formatMoney } from "@/lib/site";
 
 export function DeviceCard({
   name,
@@ -34,7 +35,7 @@ export function DeviceCard({
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-xs text-muted">
         <span>One-time encryption</span>
-        <span className="text-base font-medium text-white">${price}</span>
+        <span className="text-base font-medium text-white">${formatMoney(price)}</span>
       </div>
     </div>
   );
