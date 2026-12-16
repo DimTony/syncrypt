@@ -115,6 +115,11 @@ export function StatusResult({
       return;
     }
 
+    if (type === "failed") {
+      router.push("/support");
+      return;
+    }
+
     router.push("/start");
   };
 
