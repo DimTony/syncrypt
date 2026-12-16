@@ -25,7 +25,14 @@ export interface CheckEncryptionResponse {
 
 export type Pair = { phone: string; imei: string };
 
-export type StatusType = "not_started" | "processing" | "active" | "expired" | "failed";
+export type StatusType =
+  | "pending_payment"
+  | "payment_verified"
+  | "processing"
+  | "completed"
+  | "expired"
+  | "cancelled"
+  | "failed";
 
 export type PaymentMethod = "cards" | "credit";
 

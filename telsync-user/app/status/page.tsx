@@ -90,7 +90,8 @@ export default function StatusPage() {
           setPair={(p) => setPairs([pairs[0], p])}
         />
         <Button disabled={!valid} onClick={checkStatus}>
-          Check Status <Icon name="arrow" />
+          {refreshing ? "Checking..." : `Check Status`}
+          {!refreshing && <Icon name="arrow" />}
         </Button>
         <p className="text-center text-[10px] leading-4 text-muted">
           We use this information only to locate the matching encryption

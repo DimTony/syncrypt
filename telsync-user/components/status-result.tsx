@@ -18,54 +18,74 @@ const statusContent: Record<
     action: string;
   }
 > = {
-  active: {
-    label: "Encryption Active",
-    title: "Your devices are protected.",
-    body: "Encryption has been successfully activated between these two devices. Your connection is now protected.",
-    color: "text-lime",
-    bg: "bg-lime/10 border-lime/20",
-    icon: "lock",
-    action: "View security details",
+  pending_payment: {
+    label: "Payment Pending",
+    title: "Your request has been submitted.",
+    body: "Your encryption request has been successfully submitted. We are waiting for our team to verify your payment. You'll be notified once verification is complete.",
+    color: "text-amber-200",
+    bg: "bg-amber-300/10 border-amber-300/20",
+    icon: "clock",
+    action: "Check payment status",
   },
 
-  not_started: {
-    label: "Not Encrypted",
-    title: "No active encryption found.",
-    body: "These devices do not currently have an active encrypted connection. Submit an encryption request to get started.",
-    color: "text-red-300",
-    bg: "bg-red-400/10 border-red-400/20",
-    icon: "shield",
-    action: "Encrypt these devices",
+  payment_verified: {
+    label: "Payment Verified",
+    title: "Your payment has been confirmed.",
+    body: "Your payment has been successfully verified. Your request is now awaiting processing by our team. Encryption is not active yet.",
+    color: "text-lime",
+    bg: "bg-lime/10 border-lime/20",
+    icon: "check",
+    action: "Check request status",
   },
 
   processing: {
     label: "Processing",
-    title: "Encryption is being prepared.",
-    body: "Your request is being processed. Our team is preparing the encrypted connection between both devices. Check back for updates.",
+    title: "Your encryption is being prepared.",
+    body: "Your payment has been verified and our team has started processing your request. We're preparing the encrypted connection between your two devices. Encryption will become active once processing is complete.",
     color: "text-amber-200",
     bg: "bg-amber-300/10 border-amber-300/20",
     icon: "clock",
     action: "Refresh status",
   },
 
+  completed: {
+    label: "Encryption Active",
+    title: "Your devices are now protected.",
+    body: "Your encryption setup has been successfully completed. Both devices are now connected through an encrypted communication channel and can begin communicating securely.",
+    color: "text-lime",
+    bg: "bg-lime/10 border-lime/20",
+    icon: "lock",
+    action: "View security details",
+  },
+
   expired: {
-    label: "Expired",
+    label: "Request Expired",
     title: "Your request has expired.",
-    body: "The setup period ended before encryption could be completed. You'll need to submit a new request to continue.",
+    body: "Your encryption request has expired before the setup could be completed. Please submit a new request to get started again.",
     color: "text-orange-300",
     bg: "bg-orange-400/10 border-orange-400/20",
     icon: "clock",
     action: "Start a new request",
   },
 
+  cancelled: {
+    label: "Request Cancelled",
+    title: "Your request was cancelled.",
+    body: "This encryption request has been cancelled and will not proceed. If you still want to connect your devices, you can submit a new request.",
+    color: "text-red-300",
+    bg: "bg-red-400/10 border-red-400/20",
+    icon: "x",
+    action: "Submit a new request",
+  },
+
   failed: {
-    label: "Failed",
-    title: "Encryption could not be completed.",
-    body: "Payment verification or the submitted payment details were unsuccessful. Please review your information and submit a new request.",
+    label: "Request Failed",
+    title: "Your encryption setup could not be completed.",
+    body: "Unfortunately, your encryption request could not be completed. This may be due to an issue with payment verification or the encryption setup. Please contact our support team for assistance.",
     color: "text-red-300",
     bg: "bg-red-400/10 border-red-400/20",
     icon: "alert-circle",
-    action: "Submit a new request",
+    action: "Contact support",
   },
 };
 
@@ -96,7 +116,7 @@ export function StatusResult({
       return;
     }
 
-    if (type === "active") {
+    if (type === "completed") {
       router.push("/security");
       return;
     }
