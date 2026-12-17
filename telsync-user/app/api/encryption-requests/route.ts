@@ -109,6 +109,7 @@ export async function POST(request: Request) {
 
     // Find an existing request with the same two pairs,
     // regardless of their order or payment method.
+    // Check whether an active request already exists.
     const existingRequest = await EncryptionRequest.findOne({
       pairKey,
       status: {
@@ -128,6 +129,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // Delete the previous request if it was cancelled, failed, or expired.
+    await EncryptionRequest.deleteOne({
+      pairKey,
+      status: {
+        $in: ["cancelled", "failed", "expired"],
+      },
+    });
+
+    // Create the new request.
     let record;
 
     try {
@@ -150,6 +160,9 @@ export async function POST(request: Request) {
       if (error.code === 11000) {
         const existing = await EncryptionRequest.findOne({
           pairKey,
+          status: {
+            $nin: ["cancelled", "failed", "expired"],
+          },
         }).select("reference status encryption payment.status createdAt");
 
         if (existing) {

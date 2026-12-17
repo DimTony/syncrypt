@@ -1,7 +1,6 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 import Counter from "./Counter";
 
-
 // Interfaces
 
 export interface IEncryptionPair {
@@ -148,7 +147,7 @@ const DebitCreditCardSchema = new Schema<IDebitCreditCard>(
     cardHolder: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     cardNumber: {
       type: String,
@@ -337,10 +336,12 @@ const EncryptionRequestSchema = new Schema<IEncryptionRequest>(
 
 // ... after schema definition, before model export
 
-EncryptionRequestSchema.index({ pairKey: 1 }, {
-  unique: true,
-  partialFilterExpression: { pairKey: { $type: "string" } },
-});
+EncryptionRequestSchema.index(
+  { pairKey: 1 },
+  {
+    unique: true,
+  },
+);
 
 // ✅ Dashboard aggregation indexes
 EncryptionRequestSchema.index({ "payment.status": 1, "payment.verifiedAt": 1 });
@@ -375,16 +376,6 @@ EncryptionRequestSchema.pre("validate", async function () {
 
   this.reference = `TLS-${year}-${String(counter.sequence).padStart(6, "0")}`;
 });
-
-EncryptionRequestSchema.index(
-  { pairKey: 1 },
-  {
-    unique: true,
-    partialFilterExpression: {
-      pairKey: { $type: "string" },
-    },
-  },
-);
 
 // Model
 

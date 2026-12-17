@@ -10,7 +10,7 @@ async function initializeCounters() {
     await Counter.findOneAndUpdate(
       { name: `EQ-${year}` },
       {
-        $setOnInsert: { sequence: 5000 },
+        $setOnInsert: { sequence: 5643 },
       },
       {
         upsert: true,

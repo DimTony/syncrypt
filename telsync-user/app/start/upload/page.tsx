@@ -244,6 +244,8 @@ export default function CardUploadPage() {
         throw new Error(data.error || "Submission failed");
       }
 
+      console.log("DATA", data)
+
       router.push(`/start/confirmation?ref=${data.reference}`);
     } catch (e) {
       alert(e instanceof Error ? e.message : "Submission failed");
