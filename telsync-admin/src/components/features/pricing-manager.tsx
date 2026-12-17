@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -7,6 +6,15 @@ import Button from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import Modal from "@/components/ui/modal";
 import PageHeader from "@/components/ui/page-header";
+
+interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
 
 interface DevicePrice {
   _id: string;
@@ -39,22 +47,35 @@ const formatPrice = (price: number, currency = "USD") =>
 
 export default function PricingManager() {
   const notify = useToast();
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [list, setList] = useState<DevicePrice[]>([]);
   const [editing, setEditing] = useState<DevicePrice | null>(null);
   const [form, setForm] = useState<DeviceForm>(emptyForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<Pagination>({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
 
   // Fetch device prices
   const fetchDevices = useCallback(async () => {
     try {
       setLoading(true);
 
-      const res = await fetch(
-        `/api/device-prices?search=${encodeURIComponent(query)}`
-      );
+      const params = new URLSearchParams({
+        search: query,
+        page: page.toString(),
+        limit: "20",
+      });
+
+      const res = await fetch(`/api/device-prices?${params}`);
 
       const result = await res.json();
 
@@ -63,24 +84,30 @@ export default function PricingManager() {
       }
 
       setList(result.data);
+      setPagination(result.pagination);
     } catch (error) {
       console.error(error);
+
       notify(
-        error instanceof Error ? error.message : "Failed to fetch device prices"
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch device prices",
       );
     } finally {
       setLoading(false);
     }
-  }, [query, notify]);
+  }, [query, page, notify]);
 
   useEffect(() => {
     fetchDevices();
   }, [fetchDevices]);
 
   // Open add modal
+  // Open add modal
   const openAddModal = () => {
     setEditing(null);
     setForm(emptyForm);
+    setIsModalOpen(true);
   };
 
   // Open edit modal
@@ -93,6 +120,15 @@ export default function PricingManager() {
       price: (device.price / 100).toString(),
       isActive: device.isActive,
     });
+
+    setIsModalOpen(true);
+  };
+
+  // Close modal
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditing(null);
+    setForm(emptyForm);
   };
 
   // Save device price (POST or PATCH)
@@ -101,7 +137,11 @@ export default function PricingManager() {
 
     const amount = Number(form.price);
 
-    if (!Number.isFinite(amount) || amount < 0 || !Number.isSafeInteger(Math.round(amount * 100))) {
+    if (
+      !Number.isFinite(amount) ||
+      amount < 0 ||
+      !Number.isSafeInteger(Math.round(amount * 100))
+    ) {
       notify("Please enter a valid price");
       return;
     }
@@ -117,16 +157,14 @@ export default function PricingManager() {
       };
 
       const res = await fetch(
-        editing
-          ? `/api/device-prices/${editing._id}`
-          : "/api/device-prices",
+        editing ? `/api/device-prices/${editing._id}` : "/api/device-prices",
         {
           method: editing ? "PATCH" : "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
-        }
+        },
       );
 
       const result = await res.json();
@@ -138,7 +176,7 @@ export default function PricingManager() {
       notify(
         editing
           ? "Device pricing updated successfully"
-          : "Device pricing created successfully"
+          : "Device pricing created successfully",
       );
 
       setForm(emptyForm);
@@ -148,7 +186,9 @@ export default function PricingManager() {
     } catch (error) {
       console.error(error);
       notify(
-        error instanceof Error ? error.message : "Failed to save device pricing"
+        error instanceof Error
+          ? error.message
+          : "Failed to save device pricing",
       );
     } finally {
       setSaving(false);
@@ -178,22 +218,19 @@ export default function PricingManager() {
         previous.map((item) =>
           item._id === device._id
             ? { ...item, isActive: !item.isActive }
-            : item
-        )
+            : item,
+        ),
       );
 
       notify("Device availability updated");
     } catch (error) {
       console.error(error);
       notify(
-        error instanceof Error ? error.message : "Failed to update availability"
+        error instanceof Error
+          ? error.message
+          : "Failed to update availability",
       );
     }
-  };
-
-  const closeModal = () => {
-    setEditing(null);
-    setForm(emptyForm);
   };
 
   return (
@@ -213,7 +250,10 @@ export default function PricingManager() {
           <Icon name="search" />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search manufacturer or model"
           />
         </label>
@@ -261,7 +301,39 @@ export default function PricingManager() {
         )}
       </div>
 
-      {(editing || form === form && !editing) && (
+      {!loading && pagination.total > 0 && (
+        <div className="pagination">
+          <span>
+            Showing {(page - 1) * pagination.limit + 1}–
+            {Math.min(page * pagination.limit, pagination.total)} of{" "}
+            {pagination.total.toLocaleString()} devices
+          </span>
+
+          <div className="pagination-actions">
+            <Button
+              variant="secondary"
+              disabled={!pagination.hasPreviousPage}
+              onClick={() => setPage((prev) => prev - 1)}
+            >
+              Previous
+            </Button>
+
+            <span>
+              Page {pagination.page} of {pagination.totalPages}
+            </span>
+
+            <Button
+              variant="secondary"
+              disabled={!pagination.hasNextPage}
+              onClick={() => setPage((prev) => prev + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {isModalOpen && (
         <Modal
           title={editing ? "Edit device pricing" : "Add device pricing"}
           close={closeModal}
@@ -283,9 +355,7 @@ export default function PricingManager() {
               Device model
               <input
                 value={form.model}
-                onChange={(e) =>
-                  setForm({ ...form, model: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, model: e.target.value })}
                 placeholder="e.g. iPhone 16 Pro"
                 required
               />
@@ -295,9 +365,7 @@ export default function PricingManager() {
               Encryption price
               <input
                 value={form.price}
-                onChange={(e) =>
-                  setForm({ ...form, price: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
                 type="number"
                 min="0"
                 step="0.01"
@@ -317,11 +385,7 @@ export default function PricingManager() {
             </label>
 
             <div className="form-actions">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={closeModal}
-              >
+              <Button type="button" variant="secondary" onClick={closeModal}>
                 Cancel
               </Button>
 

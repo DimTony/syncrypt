@@ -51,6 +51,15 @@ export async function POST(
   { params }: { params: Promise<{ ref: string }> },
 ) {
   try {
+    const admin = await requireAdmin();
+
+    if (!admin?.email || !admin?.name) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized." },
+        { status: 401 },
+      );
+    }
+
     await connectDB();
     const { ref } = await params;
     const body = await request.json();
@@ -60,15 +69,6 @@ export async function POST(
       return NextResponse.json(
         { success: false, error: "Invalid action." },
         { status: 400 },
-      );
-    }
-
-    const admin = await requireAdmin();
-
-    if (!admin?.email || !admin?.name) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized." },
-        { status: 401 },
       );
     }
 

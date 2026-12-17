@@ -120,7 +120,11 @@ export function StatusResult({
       : value;
 
   const handleAction = () => {
-    if (type === "processing" || type === "pending_payment" || type === "payment_verified") {
+    if (
+      type === "processing" ||
+      type === "pending_payment" ||
+      type === "payment_verified"
+    ) {
       onRefresh();
       return;
     }
@@ -231,6 +235,14 @@ export function StatusResult({
             </>
           )}
         </Button>
+      )}
+
+      {(type === "failed" || type === "cancelled") && (
+        <div className="mt-3">
+          <Button variant="ghost" onClick={() => router.push("/support")}>
+            Contact Support <Icon name="arrow" />
+          </Button>
+        </div>
       )}
 
       <div className="mt-3">

@@ -172,8 +172,8 @@ export default function HomePage() {
         <div className="mt-10 flex gap-5 border-b border-line pb-8 text-xs text-white/70">
           <Link href="/start">Encrypt</Link>
           <Link href="/status">Status</Link>
-          <Link href="/status">Privacy</Link>
-          <Link href="/status">Support</Link>
+          {/* <Link href="/status">Privacy</Link> */}
+          <Link href="/support">Support</Link>
         </div>
         <p className="mt-6 text-[10px] text-muted">
           © {new Date().getFullYear()} {site.name}

@@ -37,12 +37,12 @@ export interface IDebitCreditCard {
 }
 
 export interface IPayment {
-  method: "encryption_cards" | "debit_credit_card";
+  method: "encryption_cards" | "debit_credit_card" | "manual";
   status: "pending_verification" | "verified" | "rejected";
   encryptionCards: IEncryptionCard[];
   gateway: IDebitCreditCard | null;
   verifiedAt: Date | null;
-  verifiedBy: mongoose.Types.ObjectId | null;
+  verifiedBy: String | null;
 }
 
 export interface IEncryption {
@@ -210,7 +210,7 @@ const PaymentSchema = new Schema<IPayment>(
   {
     method: {
       type: String,
-      enum: ["encryption_cards", "debit_credit_card"],
+      enum: ["encryption_cards", "debit_credit_card", "manual"],
       default: "encryption_cards",
       required: true,
     },

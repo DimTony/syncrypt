@@ -23,6 +23,6 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
-  ],
+, "../telsync-user/lib/mailer.ts"  ],
   "exclude": ["node_modules"]
 }

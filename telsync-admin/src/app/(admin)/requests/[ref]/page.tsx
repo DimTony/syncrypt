@@ -179,7 +179,7 @@ export default async function RequestDetailPage({
   if (!request) notFound();
   const { card, devices, timeline } = request;
 
-  // console.log("PPPP", request.card);
+  console.log("PPPP", request.card);
 
   return (
     <>

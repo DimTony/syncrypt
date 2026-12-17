@@ -7,3 +7,13 @@ export type DashboardStat = {
   icon: IconName;
   tone: string;
 };
+
+export type IdentifiedDevice = {
+  phone: string;
+  tac: string;
+  imei: string;
+  manufacturer: string;
+  model: string;
+  price: number;
+  currency: string;
+};

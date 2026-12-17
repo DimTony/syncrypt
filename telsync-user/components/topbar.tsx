@@ -9,6 +9,7 @@ const links = [
   { label: "Home", href: "/" },
   { label: "Encrypt a line", href: "/start" },
   { label: "Check status", href: "/status" },
+  { label: "Contact support", href: "/support" },
 ];
 
 const iconButton =

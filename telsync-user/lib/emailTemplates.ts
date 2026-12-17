@@ -143,3 +143,53 @@ export function adminNotificationEmail(data: {
   </html>
   `;
 }
+
+export function supportNotificationEmail({
+  name,
+  email,
+  subject,
+  message,
+  ticketId,
+}: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  ticketId: string;
+}) {
+  const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (char) => {
+      const entities: Record<string, string> = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      };
+
+      return entities[char];
+    });
+
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222">
+      <h2>New Support Request</h2>
+
+      <p>A customer has submitted a new support request.</p>
+
+      <div style="background:#f5f5f5;padding:16px;border-radius:8px">
+        <p><strong>Ticket ID:</strong> ${escapeHtml(ticketId)}</p>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
+      </div>
+
+      <h3>Message</h3>
+      <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
+
+      <hr />
+      <p style="color:#888;font-size:12px">
+        Telsyncrypt Support Notification
+      </p>
+    </div>
+  `;
+}

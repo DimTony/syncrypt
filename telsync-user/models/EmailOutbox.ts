@@ -1,4 +1,3 @@
-
 import mongoose, { Schema, models, model } from "mongoose";
 
 const EmailOutboxSchema = new Schema(
@@ -21,7 +20,11 @@ const EmailOutboxSchema = new Schema(
     },
     type: {
       type: String,
-      enum: ["customer_confirmation", "admin_notification"],
+      enum: [
+        "customer_confirmation",
+        "admin_notification",
+        "support_notification",
+      ],
       required: true,
     },
     reference: {
@@ -65,10 +68,7 @@ const EmailOutboxSchema = new Schema(
 );
 
 // Prevent duplicate emails for the same request and recipient type.
-EmailOutboxSchema.index(
-  { reference: 1, type: 1 },
-  { unique: true },
-);
+EmailOutboxSchema.index({ reference: 1, type: 1 }, { unique: true });
 
 EmailOutboxSchema.index({
   status: 1,
@@ -76,7 +76,6 @@ EmailOutboxSchema.index({
 });
 
 const EmailOutbox =
-  models.EmailOutbox ||
-  model("EmailOutbox", EmailOutboxSchema);
+  models.EmailOutbox || model("EmailOutbox", EmailOutboxSchema);
 
 export default EmailOutbox;
